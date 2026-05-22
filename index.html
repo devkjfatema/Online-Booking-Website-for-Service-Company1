@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sanctuary – Home & Garden Stewardship</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       CSS VARIABLES & RESET
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:          hsl(200,60%,97%);
+      --fg:          hsl(220,30%,10%);
+      --card:        #ffffff;
+      --primary:     hsl(152,55%,38%);   /* emerald green */
+      --primary-lt:  hsl(152,55%,95%);
+      --secondary:   hsl(35,90%,55%);    /* amber */
+      --muted:       hsl(200,40%,92%);
+      --muted-fg:    hsl(220,15%,42%);
+      --border:      hsl(200,30%,85%);
+      --sage:        #2D9E6B;
+      --oak:         #F5A623;
+      --linen:       #EBF6FF;
+      --obsidian:    #0F2235;
+      --radius:      0.75rem;
+      --shadow-sm:   0 1px 3px rgba(0,0,0,.08);
+      --shadow-md:   0 4px 16px rgba(0,0,0,.10);
+      --shadow-lg:   0 8px 32px rgba(0,0,0,.14);
+      --font-serif:  'Instrument Serif', serif;
+      --font-sans:   'Inter Tight', sans-serif;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { display: block; max-width: 100%; }
+    button { cursor: pointer; font-family: inherit; border: none; background: none; }
+
+    /* ============================================================
+       UTILITY HELPERS
+    ============================================================ */
+    .container  { max-width: 1280px; margin: 0 auto; padding: 0 3rem; }
+    @media(max-width:768px){ .container { padding: 0 1.25rem; } }
+    .serif      { font-family: var(--font-serif); }
+    .italic     { font-style: italic; }
+    .text-primary   { color: var(--primary); }
+    .text-sage      { color: var(--sage); }
+    .text-oak       { color: var(--oak); }
+    .text-muted     { color: var(--muted-fg); }
+    .text-white     { color: #fff; }
+    .text-obsidian  { color: var(--obsidian); }
+    .hidden   { display: none !important; }
+    .flex     { display: flex; }
+    .grid     { display: grid; }
+    .center   { text-align: center; }
+    .italic-span { font-style:italic; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: .45rem;
+      padding: .65rem 1.6rem; border-radius: 999px;
+      font-size: .875rem; font-weight: 600; font-family: var(--font-sans);
+      transition: all .25s; cursor: pointer; border: none;
+    }
+    .btn-primary   { background: var(--primary);  color: #fff; box-shadow: 0 4px 14px rgba(45,158,107,.25); }
+    .btn-primary:hover { background: hsl(152,55%,32%); }
+    .btn-dark      { background: var(--obsidian); color: #fff; }
+    .btn-dark:hover{ background: hsl(220,30%,18%); }
+    .btn-sage      { background: var(--sage);     color: #fff; box-shadow: 0 4px 14px rgba(45,158,107,.25); }
+    .btn-sage:hover{ opacity:.9; }
+    .btn-outline   { background: transparent; border: 1.5px solid rgba(15,34,53,.2); color: var(--fg); }
+    .btn-outline:hover { background: rgba(15,34,53,.04); }
+    .btn-ghost     { background: transparent; color: var(--muted-fg); }
+    .btn-ghost:hover { background: var(--muted); }
+    .btn-lg        { padding: .85rem 2rem; font-size: 1rem; }
+    .btn:disabled  { opacity: .45; cursor: not-allowed; }
+
+    /* Badge */
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: .2rem .65rem; border-radius: 999px;
+      font-size: .68rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    }
+    .badge-pending   { background: hsl(35,90%,93%);  color: hsl(35,80%,30%); border: 1px solid hsl(35,80%,78%); }
+    .badge-confirmed { background: hsl(152,55%,92%); color: hsl(152,55%,25%); border: 1px solid hsl(152,40%,75%); }
+    .badge-completed { background: hsl(200,60%,92%); color: hsl(200,60%,25%); border: 1px solid hsl(200,40%,75%); }
+    .badge-cancelled { background: hsl(0,70%,94%);   color: hsl(0,60%,35%);  border: 1px solid hsl(0,60%,80%); }
+    .badge-in_progress{ background: hsl(35,90%,93%); color: hsl(35,80%,30%); border: 1px solid hsl(35,80%,78%); }
+    .badge-outline-oak  { background: transparent; border: 1px solid rgba(245,166,35,.4); color: var(--oak); }
+    .badge-outline-sage { background: transparent; border: 1px solid rgba(45,158,107,.4); color: var(--sage); }
+
+    /* ============================================================
+       PAGE ROUTER (show/hide pages)
+    ============================================================ */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ============================================================
+       NAVBAR
+    ============================================================ */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(255,255,255,.92); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(45,158,107,.1);
+      box-shadow: 0 1px 8px rgba(0,0,0,.06);
+    }
+    .navbar-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    .logo { display: flex; align-items: center; gap: .55rem; cursor: pointer; }
+    .logo-dot {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--primary); display: flex; align-items: center; justify-content: center;
+    }
+    .logo-dot svg { width:16px; height:16px; stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .logo-name { font-family: var(--font-serif); font-size: 1.2rem; color: var(--obsidian); }
+    .nav-links { display: flex; align-items: center; gap: 2rem; }
+    .nav-link {
+      font-size: .875rem; font-weight: 500; color: var(--muted-fg);
+      transition: color .25s; cursor: pointer;
+    }
+    .nav-link:hover, .nav-link.active { color: var(--obsidian); }
+    .nav-cta { margin-left: .5rem; }
+    .hamburger { display: none; padding: .5rem; }
+    .hamburger svg { width:20px; height:20px; stroke:var(--fg); fill:none; stroke-width:2; stroke-linecap:round; }
+    .mobile-menu {
+      display: none; flex-direction: column; gap: .5rem;
+      padding: 1rem 1.5rem 1.25rem; background: #fff;
+      border-bottom: 1px solid rgba(45,158,107,.1);
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-link { font-size:.9rem; font-weight:500; color:var(--fg); padding:.5rem 0; cursor:pointer; }
+    @media(max-width:768px){
+      .nav-links { display:none; }
+      .hamburger { display:block; }
+    }
+
+    /* ============================================================
+       PAGE WRAPPER (push below navbar)
+    ============================================================ */
+    .page-wrap { padding-top: 64px; }
+
+    /* ============================================================
+       HERO
+    ============================================================ */
+    .hero {
+      position: relative; min-height: 90vh; display: flex; align-items: center; overflow: hidden;
+      background: linear-gradient(135deg, var(--linen) 0%, var(--bg) 50%, hsl(152,55%,97%) 100%);
+    }
+    .hero-images {
+      position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr;
+    }
+    .hero-img-wrap { position: relative; overflow: hidden; }
+    .hero-img-wrap img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55;
+    }
+    .hero-overlay-l {
+      position: absolute; inset: 0;
+      background: linear-gradient(to right, var(--linen) 0%, rgba(235,246,255,.6) 50%, transparent 100%);
+    }
+    .hero-overlay-r {
+      position: absolute; inset: 0;
+      background: linear-gradient(to left, rgba(235,246,255,.35) 0%, transparent 100%);
+    }
+    .hero-content {
+      position: relative; z-index: 2; max-width: 680px;
+      padding: 6rem 0;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .4rem;
+      font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--sage); margin-bottom: 1.4rem;
+    }
+    .hero-badge svg { width:14px; height:14px; stroke:var(--sage); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .hero-h1 { font-family: var(--font-serif); font-size: clamp(3rem,8vw,5.5rem); line-height: 1.05; color: var(--obsidian); margin-bottom: 1.3rem; }
+    .hero-p  { font-size: 1.1rem; color: var(--muted-fg); line-height: 1.7; margin-bottom: 2.4rem; max-width: 460px; }
+    .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .hero-split-bar {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); z-index: 2;
+      display: flex; align-items: center; gap: 1.5rem;
+      font-size: .68rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-fg);
+    }
+    .hero-split-bar svg { width:14px; height:14px; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+    .split-divider { width:1px; height:16px; background: var(--border); }
+    @media(max-width:768px){
+      .hero-images { grid-template-columns:1fr; }
+      .hero-img-wrap:last-child { display:none; }
+      .hero-split-bar { display:none; }
+    }
+
+    /* ============================================================
+       TRUST BAR
+    ============================================================ */
+    .trust-bar {
+      background: linear-gradient(90deg, hsl(152,55%,97%) 0%, #fff 50%, hsl(35,90%,97%) 100%);
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .trust-bar-inner { display: grid; grid-template-columns: repeat(3,1fr); gap: 2rem; padding: 2rem 0; }
+    .trust-item { display: flex; align-items: center; gap: 1rem; }
+    .trust-icon {
+      width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+      background: hsl(152,55%,93%); display: flex; align-items: center; justify-content: center;
+    }
+    .trust-icon svg { width:20px; height:20px; stroke:var(--primary); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .trust-label { font-size: .85rem; font-weight: 600; color: var(--fg); }
+    .trust-desc  { font-size: .75rem; color: var(--muted-fg); margin-top:.1rem; }
+    @media(max-width:768px){ .trust-bar-inner { grid-template-columns:1fr; } }
+
+    /* ============================================================
+       SERVICE SHOWCASE
+    ============================================================ */
+    .showcase { padding: 5rem 0; background: linear-gradient(to bottom, var(--bg), rgba(235,246,255,.6)); }
+    .section-badge {
+      display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--primary); background: hsl(152,55%,93%); padding: .35rem 1rem; border-radius: 999px; margin-bottom: .75rem;
+    }
+    .section-h2 { font-family: var(--font-serif); font-size: clamp(2rem,5vw,3rem); color: var(--fg); margin-bottom: .75rem; }
+    .section-sub { color: var(--muted-fg); max-width: 560px; margin: 0 auto .5rem; line-height:1.65; }
+    .cat-header { display: flex; align-items: center; gap: .75rem; margin-bottom: 2rem; }
+    .cat-icon {
+      width: 40px; height: 40px; border-radius: .65rem; display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .cat-icon-oak  { background: rgba(245,166,35,.15); }
+    .cat-icon-sage { background: rgba(45,158,107,.15); }
+    .cat-icon svg { width:20px; height:20px; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .cat-icon-oak  svg { stroke: var(--oak); }
+    .cat-icon-sage svg { stroke: var(--sage); }
+    .cat-title { font-size: 1.05rem; font-weight: 700; color: var(--fg); }
+    .cat-sub   { font-size: .75rem; color: var(--muted-fg); margin-top:.1rem; }
+    .services-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.2rem; }
+    @media(max-width:1024px){ .services-grid { grid-template-columns: repeat(2,1fr); } }
+    @media(max-width:600px) { .services-grid { grid-template-columns: 1fr; } }
+    .service-card {
+      background: #fff; border-radius: 1rem; overflow: hidden;
+      border: 2px solid transparent; box-shadow: var(--shadow-sm);
+      transition: transform .3s, border-color .3s, box-shadow .3s; cursor: pointer;
+    }
+    .service-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .service-card.oak:hover  { border-color: var(--oak); }
+    .service-card.sage:hover { border-color: var(--sage); }
+    .service-card-img { height: 176px; overflow: hidden; background: var(--muted); }
+    .service-card-img img { width:100%; height:100%; object-fit:cover; transition: transform .5s; }
+    .service-card:hover .service-card-img img { transform: scale(1.06); }
+    .service-card-body { padding: 1.1rem 1.2rem; }
+    .service-card-body h4 { font-size: .95rem; font-weight: 600; color: var(--fg); margin-bottom: .35rem; transition: color .25s; }
+    .service-card.oak:hover  h4 { color: var(--oak); }
+    .service-card.sage:hover h4 { color: var(--sage); }
+    .service-card-body p  { font-size: .8rem; color: var(--muted-fg); line-height: 1.55; }
+    .showcase-cta { text-align: center; margin-top: 3.5rem; }
+    .space-y-20 { display: flex; flex-direction: column; gap: 5rem; }
+
+    /* ============================================================
+       HOW IT WORKS
+    ============================================================ */
+    .how-it-works {
+      padding: 5rem 0;
+      background: linear-gradient(to bottom, rgba(235,246,255,.6), hsl(152,55%,97%));
+    }
+    .steps-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 3rem; }
+    @media(max-width:768px){ .steps-grid { grid-template-columns:1fr; gap:2.5rem; } }
+    .step { text-align: center; }
+    .step-icon {
+      width: 56px; height: 56px; border-radius: 1rem; margin: 0 auto 1.4rem;
+      background: hsl(152,55%,93%); display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(45,158,107,.15);
+    }
+    .step-icon svg { width:24px; height:24px; stroke:var(--primary); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .step-num   { font-size:.7rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--primary); margin-bottom:.45rem; }
+    .step-title { font-family:var(--font-serif); font-size:1.4rem; color:var(--fg); margin-bottom:.6rem; }
+    .step-desc  { font-size:.85rem; color:var(--muted-fg); line-height:1.65; max-width:260px; margin:0 auto; }
+
+    /* ============================================================
+       CTA BANNER
+    ============================================================ */
+    .cta-banner {
+      padding: 5rem 0; text-align: center;
+      background: linear-gradient(135deg, var(--obsidian) 0%, rgba(45,158,107,.85) 60%, var(--obsidian) 100%);
+      color: #fff;
+    }
+    .cta-banner h2 { font-family:var(--font-serif); font-size:clamp(2rem,5vw,3rem); margin-bottom:1rem; }
+    .cta-banner p  { color:rgba(255,255,255,.7); font-size:1.05rem; margin-bottom:2.2rem; max-width:400px; margin-left:auto; margin-right:auto; }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    footer {
+      padding: 4rem 0;
+      background: linear-gradient(135deg, var(--obsidian) 0%, hsl(152,40%,18%) 100%);
+      color: rgba(255,255,255,.7);
+    }
+    .footer-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 3rem; }
+    @media(max-width:768px){ .footer-grid { grid-template-columns:1fr; gap:2rem; } }
+    .footer-logo { display:flex; align-items:center; gap:.55rem; margin-bottom:1rem; }
+    .footer-logo-dot { width:32px; height:32px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; }
+    .footer-logo-dot svg { width:16px; height:16px; stroke:#fff; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .footer-logo-name { font-family:var(--font-serif); font-size:1.2rem; color:#fff; }
+    .footer-desc { font-size:.85rem; line-height:1.65; }
+    .footer-col-title { font-size:.75rem; font-weight:600; text-transform:uppercase; letter-spacing:.1em; color:#fff; margin-bottom:1rem; }
+    .footer-link { display:block; font-size:.85rem; margin-bottom:.55rem; color:rgba(255,255,255,.65); transition:color .2s; cursor:pointer; }
+    .footer-link:hover { color:#fff; }
+    .footer-bottom { border-top:1px solid rgba(255,255,255,.1); margin-top:3rem; padding-top:1.75rem; text-align:center; font-size:.75rem; }
+
+    /* ============================================================
+       BOOKING PAGE
+    ============================================================ */
+    .book-wrap { min-height: 100vh; background: var(--bg); padding: 3rem 0; }
+    .book-header { margin-bottom: 2rem; }
+    .book-eyebrow { font-size:.7rem; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--muted-fg); display:block; margin-bottom:.5rem; }
+    .book-h1 { font-family:var(--font-serif); font-size:clamp(2rem,5vw,3rem); color:var(--fg); }
+    .book-grid { display:grid; grid-template-columns:2fr 1fr; gap:3rem; margin-top:2.5rem; }
+    @media(max-width:1024px){ .book-grid { grid-template-columns:1fr; } .book-sidebar { display:none; } }
+
+    /* Step Indicator */
+    .step-indicator { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+    .step-ind-item { display:flex; align-items:center; gap:.55rem; flex-shrink:0; }
+    .step-ind-circle {
+      width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+      font-size:.75rem; font-weight:700; transition:all .3s;
+    }
+    .step-ind-circle.done    { background:var(--sage);    color:#fff; }
+    .step-ind-circle.current { background:var(--obsidian); color:#fff; }
+    .step-ind-circle.future  { background:var(--muted);    color:var(--muted-fg); }
+    .step-ind-label { font-size:.85rem; font-weight:500; color:var(--muted-fg); }
+    .step-ind-label.current-label { color:var(--fg); }
+    .step-ind-line { flex:1; min-width:20px; max-width:60px; height:1px; background:var(--border); position:relative; overflow:hidden; }
+    .step-ind-line-fill { position:absolute; inset:0; background:var(--sage); width:0%; transition:width .4s; }
+    .step-ind-line-fill.done { width:100%; }
+
+    /* Step Panels */
+    .step-panel { display:none; }
+    .step-panel.active { display:block; }
+    .step-title-h2 { font-family:var(--font-serif); font-size:clamp(1.6rem,4vw,2.2rem); color:var(--fg); margin-bottom:.4rem; }
+    .step-subtitle  { font-size:.875rem; color:var(--muted-fg); margin-bottom:2rem; }
+
+    /* Tabs */
+    .tabs { display:flex; align-items:center; background:var(--muted); border-radius:999px; padding:.25rem; gap:.25rem; margin-bottom:2rem; width:fit-content; }
+    .tab-btn {
+      display:flex; align-items:center; gap:.4rem;
+      padding:.5rem 1.4rem; border-radius:999px; font-size:.85rem; font-weight:500;
+      color:var(--muted-fg); transition:all .25s; cursor:pointer; border:none; background:none;
+    }
+    .tab-btn svg { width:16px; height:16px; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+    .tab-btn.active-oak  { background:var(--oak);  color:#fff; }
+    .tab-btn.active-oak svg  { stroke:#fff; }
+    .tab-btn.active-sage { background:var(--sage); color:#fff; }
+    .tab-btn.active-sage svg { stroke:#fff; }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    /* Service selector cards */
+    .sel-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:1rem; }
+    @media(max-width:600px){ .sel-grid { grid-template-columns:1fr; } }
+    .sel-card {
+      text-align:left; padding:1.1rem; border-radius:.85rem; border:2px solid var(--border);
+      background:var(--card); transition:all .3s; cursor:pointer; position:relative;
+    }
+    .sel-card:hover { border-color:rgba(45,158,107,.35); box-shadow:var(--shadow-md); }
+    .sel-card.selected-oak  { border-color:var(--oak);  background:rgba(245,166,35,.05); }
+    .sel-card.selected-sage { border-color:var(--sage); background:rgba(45,158,107,.05); }
+    .sel-card-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:.3rem; }
+    .sel-card h4 { font-size:.9rem; font-weight:600; color:var(--fg); }
+    .sel-check {
+      width:20px; height:20px; border-radius:50%; border:2px solid var(--border);
+      display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .3s;
+    }
+    .sel-check.checked { background:var(--sage); border-color:var(--sage); }
+    .sel-check.checked::after { content:'✓'; font-size:.65rem; color:#fff; font-weight:700; }
+    .sel-card p  { font-size:.78rem; color:var(--muted-fg); line-height:1.5; }
+    .freq-bar {
+      margin-top:.85rem; padding-top:.75rem; border-top:1px solid var(--border);
+      display:flex; background:var(--muted); border-radius:999px; padding:.2rem; gap:.1rem;
+    }
+    .freq-btn {
+      flex:1; padding:.35rem .6rem; border-radius:999px; font-size:.7rem; font-weight:500;
+      color:var(--muted-fg); transition:all .25s; cursor:pointer; border:none; background:none; white-space:nowrap;
+    }
+    .freq-btn.active { background:var(--sage); color:#fff; }
+
+    /* Date/Time Picker */
+    .dt-grid { display:grid; grid-template-columns:1fr 1fr; gap:2rem; }
+    @media(max-width:768px){ .dt-grid { grid-template-columns:1fr; } }
+    .calendar-wrap {
+      background:var(--card); border-radius:1rem; border:1px solid var(--border); padding:1.5rem;
+    }
+    .cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+    .cal-month  { font-weight:600; font-size:.95rem; color:var(--fg); }
+    .cal-nav    { background:none; border:1px solid var(--border); border-radius:50%; width:28px; height:28px; display:flex; align-items:center; justify-content:center; font-size:1rem; cursor:pointer; color:var(--muted-fg); }
+    .cal-nav:hover { background:var(--muted); }
+    .cal-grid   { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
+    .cal-day-name { text-align:center; font-size:.7rem; font-weight:600; color:var(--muted-fg); padding:.4rem 0; }
+    .cal-day {
+      text-align:center; padding:.55rem .2rem; border-radius:.5rem; font-size:.8rem; cursor:pointer;
+      transition:all .2s; color:var(--fg);
+    }
+    .cal-day:hover:not(.disabled):not(.selected) { background:hsl(152,55%,92%); }
+    .cal-day.selected { background:var(--primary); color:#fff; font-weight:600; }
+    .cal-day.disabled { color:var(--border); cursor:not-allowed; }
+    .cal-day.today { font-weight:700; color:var(--primary); }
+    .time-header { display:flex; align-items:center; gap:.5rem; margin-bottom:1rem; }
+    .time-header svg { width:16px; height:16px; stroke:var(--muted-fg); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .time-header span { font-size:.875rem; font-weight:500; color:var(--fg); }
+    .time-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:.65rem; }
+    .time-slot {
+      padding:1rem; border-radius:.75rem; border:2px solid var(--border);
+      font-size:.85rem; font-weight:500; text-align:center; cursor:pointer; transition:all .25s;
+      background:var(--card); color:var(--fg);
+    }
+    .time-slot:hover:not(.disabled) { border-color:rgba(45,158,107,.4); }
+    .time-slot.selected { border-color:var(--sage); background:rgba(45,158,107,.06); color:var(--sage); }
+    .time-slot.disabled { opacity:.45; cursor:not-allowed; }
+
+    /* Additional Jobs */
+    .jobs-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:.75rem; }
+    @media(max-width:600px){ .jobs-grid { grid-template-columns:1fr; } }
+    .job-item {
+      display:flex; align-items:center; gap:.75rem; padding:.75rem 1rem;
+      border:1px solid var(--border); border-radius:.65rem; cursor:pointer; transition:all .2s;
+    }
+    .job-item:hover { border-color:rgba(45,158,107,.35); }
+    .job-check {
+      width:18px; height:18px; border-radius:.3rem; border:2px solid var(--border);
+      display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .2s;
+    }
+    .job-check.checked { background:var(--sage); border-color:var(--sage); }
+    .job-check.checked::after { content:'✓'; font-size:.6rem; color:#fff; font-weight:700; }
+    .job-label { font-size:.85rem; color:var(--fg); }
+    .custom-job-row { display:flex; gap:.5rem; margin-top:1rem; }
+    .custom-job-row input { flex:1; }
+    .section-card { background:var(--card); border:1px solid var(--border); border-radius:1rem; padding:1.5rem; margin-bottom:2rem; }
+    .field-label { font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:.08em; color:var(--fg); margin-bottom:.75rem; display:block; }
+    textarea, input[type=text], input[type=email], input[type=tel] {
+      width:100%; padding:.75rem 1rem; border:1px solid var(--border); border-radius:.65rem;
+      font-size:.875rem; font-family:var(--font-sans); background:var(--card); color:var(--fg);
+      outline:none; transition:border .2s;
+    }
+    textarea:focus, input:focus { border-color:var(--primary); }
+    textarea { resize:vertical; min-height:100px; }
+    .input-icon-wrap { position:relative; }
+    .input-icon { position:absolute; left:.9rem; top:50%; transform:translateY(-50%); }
+    .input-icon svg { width:16px; height:16px; stroke:var(--muted-fg); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .input-with-icon { padding-left:2.6rem !important; }
+    .contact-field { margin-bottom:1.25rem; }
+
+    /* Booking Summary Sidebar */
+    .summary-card {
+      background:var(--card); border:1px solid var(--border); border-radius:1rem; padding:1.5rem;
+      position:sticky; top:84px;
+    }
+    .summary-title { font-family:var(--font-serif); font-size:1.2rem; color:var(--fg); margin-bottom:1.4rem; }
+    .summary-cat-title { display:flex; align-items:center; gap:.4rem; font-size:.7rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin-bottom:.6rem; }
+    .summary-cat-title svg { width:14px; height:14px; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+    .summary-service-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:.35rem; }
+    .summary-service-name { font-size:.85rem; color:var(--fg); }
+    .summary-divider { border:none; border-top:1px solid var(--border); margin:.8rem 0; }
+    .summary-dt-row { display:flex; align-items:center; gap:.5rem; font-size:.85rem; color:var(--fg); margin-bottom:.3rem; }
+    .summary-dt-row svg { width:14px; height:14px; stroke:var(--muted-fg); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .summary-empty { font-size:.85rem; color:var(--muted-fg); font-style:italic; }
+
+    /* Navigation Buttons */
+    .book-nav { display:flex; align-items:center; justify-content:space-between; margin-top:2.5rem; padding-top:1.5rem; border-top:1px solid var(--border); }
+
+    /* Confirmation Screen */
+    .confirm-screen { min-height:70vh; display:flex; align-items:center; justify-content:center; padding:2rem; }
+    .confirm-box { text-align:center; max-width:420px; }
+    .confirm-icon {
+      width:64px; height:64px; border-radius:50%; background:hsl(152,55%,93%);
+      display:flex; align-items:center; justify-content:center; margin:0 auto 1.4rem;
+    }
+    .confirm-icon svg { width:32px; height:32px; stroke:var(--sage); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .confirm-h2 { font-family:var(--font-serif); font-size:1.8rem; color:var(--fg); margin-bottom:.75rem; }
+    .confirm-p  { color:var(--muted-fg); font-size:.9rem; line-height:1.65; margin-bottom:1.75rem; }
+    .confirm-btns { display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap; }
+
+    /* ============================================================
+       DASHBOARD
+    ============================================================ */
+    .dash-wrap { min-height:100vh; background:var(--bg); padding:3rem 0; }
+    .dash-header { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; margin-bottom:2.5rem; flex-wrap:wrap; }
+    .dash-h1 { font-family:var(--font-serif); font-size:clamp(2rem,5vw,3rem); color:var(--fg); }
+    .health-card { background:var(--card); border:1px solid var(--border); border-radius:1rem; padding:1.5rem; margin-bottom:2.5rem; }
+    .health-title { display:flex; align-items:center; gap:.5rem; font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--fg); margin-bottom:1.2rem; }
+    .health-title svg { width:16px; height:16px; stroke:var(--sage); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .health-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+    @media(max-width:600px){ .health-grid { grid-template-columns:1fr; } }
+    .health-row { margin-bottom:.5rem; display:flex; align-items:center; justify-content:space-between; }
+    .health-label { display:flex; align-items:center; gap:.4rem; font-size:.875rem; font-weight:500; color:var(--fg); }
+    .health-label svg { width:14px; height:14px; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+    .health-bar-track { height:8px; border-radius:999px; background:var(--muted); overflow:hidden; margin-top:.5rem; }
+    .health-bar-fill  { height:100%; border-radius:999px; transition:width .5s; }
+    .health-when { font-size:.75rem; color:var(--muted-fg); }
+    .bookings-section-title { font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--fg); margin-bottom:1rem; }
+    .bookings-section-title.muted { color:var(--muted-fg); }
+    .bookings-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:1rem; margin-bottom:3rem; }
+    @media(max-width:768px){ .bookings-grid { grid-template-columns:1fr; } }
+    .booking-card {
+      background:var(--card); border:1px solid var(--border); border-radius:1rem; padding:1.5rem;
+      transition:box-shadow .3s;
+    }
+    .booking-card:hover { box-shadow:var(--shadow-lg); }
+    .booking-card-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:1rem; }
+    .booking-icons { display:flex; align-items:center; gap:.5rem; font-size:.75rem; color:var(--muted-fg); }
+    .booking-icons svg { width:12px; height:12px; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+    .booking-dt { display:flex; align-items:center; gap:.5rem; font-size:.85rem; color:var(--fg); margin-bottom:.3rem; }
+    .booking-dt svg { width:14px; height:14px; stroke:var(--muted-fg); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .booking-tags { display:flex; flex-wrap:wrap; gap:.4rem; margin:1rem 0 .75rem; }
+    .booking-tag { font-size:.7rem; font-weight:500; padding:.25rem .65rem; border-radius:999px; background:var(--muted); color:var(--muted-fg); }
+    .booking-actions { display:flex; gap:.5rem; }
+    .empty-state { text-align:center; padding:5rem 0; }
+    .empty-icon { width:64px; height:64px; border-radius:50%; background:var(--muted); display:flex; align-items:center; justify-content:center; margin:0 auto 1.4rem; }
+    .empty-icon svg { width:28px; height:28px; stroke:var(--muted-fg); fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .empty-h3 { font-family:var(--font-serif); font-size:1.5rem; color:var(--fg); margin-bottom:.5rem; }
+    .empty-p  { color:var(--muted-fg); font-size:.875rem; margin-bottom:1.5rem; }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media(max-width:768px){
+      .hero-h1 { font-size: 2.6rem; }
+      .book-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     NAVBAR
+============================================================ -->
+<nav class="navbar">
+  <div class="container">
+    <div class="navbar-inner">
+      <div class="logo" onclick="navigate('home')">
+        <div class="logo-dot">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 3 7 3 12c0 2.5 1.5 5 3 7"/><path d="M12 2c3 3 5 6 5 10a5 5 0 01-5 5"/><path d="M7 17c1.5-2 3-4 5-5"/></svg>
+        </div>
+        <span class="logo-name">Sanctuary</span>
+      </div>
+      <div class="nav-links">
+        <span class="nav-link active" id="nl-home" onclick="navigate('home')">Home</span>
+        <span class="nav-link" id="nl-book" onclick="navigate('book')">Book Now</span>
+        <span class="nav-link" id="nl-dash" onclick="navigate('dashboard')">My Bookings</span>
+        <button class="btn btn-primary nav-cta" onclick="navigate('book')">Start Your Curation</button>
+      </div>
+      <button class="hamburger" onclick="toggleMobile()">
+        <svg id="hb-icon" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobile-menu">
+    <span class="mobile-link" onclick="navigate('home');toggleMobile()">Home</span>
+    <span class="mobile-link" onclick="navigate('book');toggleMobile()">Book Now</span>
+    <span class="mobile-link" onclick="navigate('dashboard');toggleMobile()">My Bookings</span>
+    <button class="btn btn-primary" style="width:100%;margin-top:.5rem" onclick="navigate('book');toggleMobile()">Start Your Curation</button>
+  </div>
+</nav>
+
+<!-- ============================================================
+     HOME PAGE
+============================================================ -->
+<div id="page-home" class="page active page-wrap">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-images">
+      <div class="hero-img-wrap">
+        <img src="https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/33d17a285_generated_b7b4109c.png" alt="Immaculate interior" />
+        <div class="hero-overlay-l"></div>
+      </div>
+      <div class="hero-img-wrap">
+        <img src="https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/aa3abe975_generated_af9ae3ba.png" alt="Pristine garden" />
+        <div class="hero-overlay-r"></div>
+      </div>
+    </div>
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 3 7 3 12c0 2.5 1.5 5 3 7"/><path d="M12 2c3 3 5 6 5 10a5 5 0 01-5 5"/><path d="M7 17c1.5-2 3-4 5-5"/></svg>
+          Home &amp; Garden Stewardship
+        </div>
+        <h1 class="hero-h1">Your space,<br><span class="italic text-sage">curated.</span></h1>
+        <p class="hero-p">Premium household and garden services that transform your property into a sanctuary of order, beauty, and calm.</p>
+        <div class="hero-cta">
+          <button class="btn btn-dark btn-lg" onclick="navigate('book')">Start Your Curation &nbsp;→</button>
+          <button class="btn btn-outline btn-lg" onclick="document.getElementById('services-section').scrollIntoView({behavior:'smooth'})">View All Services</button>
+        </div>
+      </div>
+    </div>
+    <div class="hero-split-bar">
+      <span style="display:flex;align-items:center;gap:.35rem">
+        <svg viewBox="0 0 24 24" style="stroke:var(--oak)"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Interior
+      </span>
+      <div class="split-divider"></div>
+      <span style="display:flex;align-items:center;gap:.35rem">
+        <svg viewBox="0 0 24 24" style="stroke:var(--sage)"><path d="M17 8C8 10 5.9 16.17 3.82 22M9.5 3.5c.5 2.5 3 3.5 5.5 3.5"/><path d="M6.5 9.5C7 12 9.5 13 12 13"/></svg>
+        Exterior
+      </span>
+    </div>
+  </section>
+
+  <!-- Trust Bar -->
+  <section class="trust-bar">
+    <div class="container">
+      <div class="trust-bar-inner">
+        <div class="trust-item">
+          <div class="trust-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <div><div class="trust-label">Fully Insured</div><div class="trust-desc">Complete peace of mind</div></div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div><div class="trust-label">Flexible Scheduling</div><div class="trust-desc">Weekly, bi-weekly or monthly</div></div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+          <div><div class="trust-label">5-Star Rated</div><div class="trust-desc">By 200+ happy homeowners</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Service Showcase -->
+  <section class="showcase" id="services-section">
+    <div class="container">
+      <div class="center" style="margin-bottom:3.5rem">
+        <span class="section-badge">Our Services</span>
+        <h2 class="section-h2">Comprehensive <span class="italic text-sage">care</span></h2>
+        <p class="section-sub">From spotless interiors to thriving outdoor spaces — every detail looked after.</p>
+      </div>
+      <div class="space-y-20">
+        <!-- Interior -->
+        <div>
+          <div class="cat-header">
+            <div class="cat-icon cat-icon-oak">
+              <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <div><div class="cat-title">Interior Services</div><div class="cat-sub">Inside your home, perfectly maintained</div></div>
+          </div>
+          <div class="services-grid" id="indoor-grid"></div>
+        </div>
+        <!-- Exterior -->
+        <div>
+          <div class="cat-header">
+            <div class="cat-icon cat-icon-sage">
+              <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 22M9.5 3.5c.5 2.5 3 3.5 5.5 3.5"/><path d="M6.5 9.5C7 12 9.5 13 12 13"/></svg>
+            </div>
+            <div><div class="cat-title">Exterior Services</div><div class="cat-sub">Your outdoor space, beautifully kept</div></div>
+          </div>
+          <div class="services-grid" id="outdoor-grid"></div>
+        </div>
+      </div>
+      <div class="showcase-cta">
+        <button class="btn btn-sage btn-lg" onclick="navigate('book')">Book Any Service &nbsp;→</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="how-it-works">
+    <div class="container">
+      <div class="center" style="margin-bottom:3.5rem">
+        <span style="font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-fg);display:block;margin-bottom:.5rem">How It Works</span>
+        <h2 class="section-h2">Three simple <span class="italic text-sage">steps</span></h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-icon"><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg></div>
+          <div class="step-num">Step 1</div>
+          <div class="step-title">Select Your Services</div>
+          <p class="step-desc">Browse and choose from our curated range of indoor and outdoor services.</p>
+        </div>
+        <div class="step">
+          <div class="step-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          <div class="step-num">Step 2</div>
+          <div class="step-title">Pick Your Schedule</div>
+          <p class="step-desc">Select your preferred date, time, and recurring frequency.</p>
+        </div>
+        <div class="step">
+          <div class="step-icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+          <div class="step-num">Step 3</div>
+          <div class="step-title">Confirm &amp; Relax</div>
+          <p class="step-desc">Receive instant email confirmation. We handle the rest.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner -->
+  <section class="cta-banner">
+    <div class="container">
+      <h2>Ready to reclaim your <span class="italic text-sage">sanctuary?</span></h2>
+      <p>Book your first session in under two minutes. No commitment required.</p>
+      <button class="btn btn-sage btn-lg" onclick="navigate('book')">Book Now &nbsp;→</button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo">
+            <div class="footer-logo-dot"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 3 7 3 12c0 2.5 1.5 5 3 7"/><path d="M12 2c3 3 5 6 5 10a5 5 0 01-5 5"/><path d="M7 17c1.5-2 3-4 5-5"/></svg></div>
+            <span class="footer-logo-name">Sanctuary</span>
+          </div>
+          <p class="footer-desc">Premium home and garden stewardship. We treat your property with the care it deserves.</p>
+        </div>
+        <div>
+          <div class="footer-col-title">Navigation</div>
+          <span class="footer-link" onclick="navigate('home')">Home</span>
+          <span class="footer-link" onclick="navigate('book')">Book a Service</span>
+          <span class="footer-link" onclick="navigate('dashboard')">My Bookings</span>
+        </div>
+        <div>
+          <div class="footer-col-title">Contact</div>
+          <span class="footer-link">hello@sanctuary.co.uk</span>
+          <span class="footer-link">+44 (0) 1234 567890</span>
+        </div>
+      </div>
+      <div class="footer-bottom">© 2026 Sanctuary. All rights reserved.</div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============================================================
+     BOOKING PAGE
+============================================================ -->
+<div id="page-book" class="page page-wrap">
+  <div class="container">
+    <div class="book-wrap" style="padding:3rem 0">
+
+      <!-- Booking Confirmed Screen (hidden by default) -->
+      <div id="confirmed-screen" class="hidden">
+        <div class="confirm-screen">
+          <div class="confirm-box">
+            <div class="confirm-icon">
+              <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <h2 class="confirm-h2">Booking Confirmed</h2>
+            <p class="confirm-p">A confirmation email has been sent. We'll be in touch shortly to confirm your appointment.</p>
+            <div class="confirm-btns">
+              <button class="btn btn-dark" onclick="navigate('dashboard')">View My Bookings</button>
+              <button class="btn btn-outline" onclick="navigate('home')">Back to Home</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking Form (shown by default) -->
+      <div id="booking-form-wrap">
+        <div class="book-header">
+          <span class="book-eyebrow">New Booking</span>
+          <h1 class="book-h1">Curate your <span class="italic text-sage">service</span></h1>
+        </div>
+
+        <!-- Step Indicator -->
+        <div class="step-indicator" id="step-indicator"></div>
+
+        <div class="book-grid">
+          <!-- Main panels -->
+          <div>
+            <!-- Step 0: Services -->
+            <div class="step-panel active" id="sp-0">
+              <h2 class="step-title-h2">Select Your Services</h2>
+              <p class="step-subtitle">Choose one or more services and set your preferred frequency.</p>
+              <div class="tabs">
+                <button class="tab-btn active-oak" id="tab-indoor" onclick="switchTab('indoor')">
+                  <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  Interior
+                </button>
+                <button class="tab-btn" id="tab-outdoor" onclick="switchTab('outdoor')">
+                  <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 22M9.5 3.5c.5 2.5 3 3.5 5.5 3.5"/><path d="M6.5 9.5C7 12 9.5 13 12 13"/></svg>
+                  Exterior
+                </button>
+              </div>
+              <div class="tab-panel active" id="tp-indoor"><div class="sel-grid" id="selector-indoor"></div></div>
+              <div class="tab-panel" id="tp-outdoor"><div class="sel-grid" id="selector-outdoor"></div></div>
+            </div>
+
+            <!-- Step 1: Date/Time -->
+            <div class="step-panel" id="sp-1">
+              <h2 class="step-title-h2">Pick Your Schedule</h2>
+              <p class="step-subtitle">Choose your preferred date and time slot.</p>
+              <div class="dt-grid">
+                <div>
+                  <div class="calendar-wrap">
+                    <div class="cal-header">
+                      <button class="cal-nav" onclick="calPrev()">&#8249;</button>
+                      <span class="cal-month" id="cal-month-label"></span>
+                      <button class="cal-nav" onclick="calNext()">&#8250;</button>
+                    </div>
+                    <div class="cal-grid" id="cal-grid"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="time-header">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span id="time-date-label">Select a date first</span>
+                  </div>
+                  <div class="time-grid" id="time-grid"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: Extras -->
+            <div class="step-panel" id="sp-2">
+              <h2 class="step-title-h2">Final Touches</h2>
+              <p class="step-subtitle">Add any additional jobs or special requests.</p>
+              <div class="section-card">
+                <span class="field-label">Additional Jobs</span>
+                <div class="jobs-grid" id="jobs-grid"></div>
+                <div class="custom-job-row">
+                  <input type="text" id="custom-job-input" placeholder="Add a custom job..." />
+                  <button class="btn btn-outline" onclick="addCustomJob()" style="padding:.7rem 1rem;flex-shrink:0">+</button>
+                </div>
+              </div>
+              <div>
+                <span class="field-label">Special Instructions</span>
+                <textarea id="notes-input" placeholder="Any access details, preferences, or things we should know..."></textarea>
+              </div>
+            </div>
+
+            <!-- Step 3: Contact -->
+            <div class="step-panel" id="sp-3">
+              <h2 class="step-title-h2">Your Details</h2>
+              <p class="step-subtitle">We'll use this to confirm your booking.</p>
+              <div class="contact-field">
+                <label class="field-label" for="c-name">Full Name</label>
+                <div class="input-icon-wrap">
+                  <span class="input-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                  <input class="input-with-icon" type="text" id="c-name" placeholder="John Smith" oninput="updateSummary()" />
+                </div>
+              </div>
+              <div class="contact-field">
+                <label class="field-label" for="c-email">Email Address</label>
+                <div class="input-icon-wrap">
+                  <span class="input-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+                  <input class="input-with-icon" type="email" id="c-email" placeholder="john@example.com" oninput="updateSummary()" />
+                </div>
+              </div>
+              <div class="contact-field">
+                <label class="field-label" for="c-phone">Phone Number</label>
+                <div class="input-icon-wrap">
+                  <span class="input-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .18h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></span>
+                  <input class="input-with-icon" type="tel" id="c-phone" placeholder="+44 7700 900000" oninput="updateSummary()" />
+                </div>
+              </div>
+              <div class="contact-field">
+                <label class="field-label" for="c-address">Service Address</label>
+                <div class="input-icon-wrap">
+                  <span class="input-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+                  <input class="input-with-icon" type="text" id="c-address" placeholder="123 Garden Lane, London" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="book-nav">
+              <button class="btn btn-ghost" id="btn-back" onclick="bookStep(-1)" disabled>← &nbsp;Back</button>
+              <button class="btn btn-dark" id="btn-next" onclick="bookStep(1)">Continue &nbsp;→</button>
+            </div>
+          </div>
+
+          <!-- Sidebar Summary -->
+          <div class="book-sidebar">
+            <div class="summary-card">
+              <div class="summary-title">Booking Summary</div>
+              <div id="summary-content"><p class="summary-empty">No services selected yet.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     DASHBOARD PAGE
+============================================================ -->
+<div id="page-dashboard" class="page page-wrap">
+  <div class="container">
+    <div class="dash-wrap" style="padding:3rem 0">
+      <div class="dash-header">
+        <div>
+          <span class="book-eyebrow">Dashboard</span>
+          <h1 class="dash-h1">My <span class="italic text-sage">Bookings</span></h1>
+        </div>
+        <button class="btn btn-dark" onclick="navigate('book')">+ &nbsp;New Booking</button>
+      </div>
+
+      <!-- Sample bookings shown for design preview -->
+      <div class="health-card">
+        <div class="health-title">
+          <svg viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+          Home Health Score
+        </div>
+        <div class="health-grid">
+          <div>
+            <div class="health-row">
+              <div class="health-label">
+                <svg style="stroke:var(--oak)" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+                Interior
+              </div>
+              <span class="health-when">12 days ago</span>
+            </div>
+            <div class="health-bar-track"><div class="health-bar-fill" style="width:64%;background:var(--oak)"></div></div>
+          </div>
+          <div>
+            <div class="health-row">
+              <div class="health-label">
+                <svg style="stroke:var(--sage)" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 22"/></svg>
+                Exterior
+              </div>
+              <span class="health-when">5 days ago</span>
+            </div>
+            <div class="health-bar-track"><div class="health-bar-fill" style="width:85%;background:var(--sage)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bookings-section-title">Upcoming (2)</div>
+      <div class="bookings-grid">
+        <!-- Card 1 -->
+        <div class="booking-card">
+          <div class="booking-card-top">
+            <span class="badge badge-confirmed">Confirmed</span>
+            <div class="booking-icons">
+              <svg style="stroke:var(--oak)" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> 3
+              &nbsp;
+              <svg style="stroke:var(--sage)" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 22"/></svg> 1
+            </div>
+          </div>
+          <div class="booking-dt"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Sunday, 25 May 2026</div>
+          <div class="booking-dt" style="color:var(--muted-fg)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 09:00 – 10:00</div>
+          <div class="booking-tags">
+            <span class="booking-tag">Window Cleaning</span>
+            <span class="booking-tag">General Tidy Up</span>
+            <span class="booking-tag">Lawn Maintenance</span>
+          </div>
+          <div class="booking-actions">
+            <button class="btn btn-outline" style="font-size:.78rem;padding:.45rem 1rem">✕ &nbsp;Cancel</button>
+          </div>
+        </div>
+        <!-- Card 2 -->
+        <div class="booking-card">
+          <div class="booking-card-top">
+            <span class="badge badge-pending">Pending</span>
+            <div class="booking-icons">
+              <svg style="stroke:var(--sage)" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 22"/></svg> 2
+            </div>
+          </div>
+          <div class="booking-dt"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Thursday, 22 May 2026</div>
+          <div class="booking-dt" style="color:var(--muted-fg)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 14:00 – 15:00</div>
+          <div class="booking-tags">
+            <span class="booking-tag">Jet Washing</span>
+            <span class="booking-tag">Fence Work</span>
+          </div>
+          <div class="booking-actions">
+            <button class="btn btn-outline" style="font-size:.78rem;padding:.45rem 1rem">✕ &nbsp;Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bookings-section-title muted" style="margin-top:2rem">Past Bookings (1)</div>
+      <div class="bookings-grid">
+        <div class="booking-card" style="opacity:.8">
+          <div class="booking-card-top">
+            <span class="badge badge-completed">Completed</span>
+            <div class="booking-icons">
+              <svg style="stroke:var(--oak)" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg> 3
+            </div>
+          </div>
+          <div class="booking-dt"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Saturday, 10 May 2026</div>
+          <div class="booking-dt" style="color:var(--muted-fg)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 10:00 – 11:00</div>
+          <div class="booking-tags">
+            <span class="booking-tag">Carpet Cleaning</span>
+            <span class="booking-tag">Oven Cleaning</span>
+            <span class="booking-tag">Dust &amp; Wipe Down</span>
+          </div>
+          <div class="booking-actions">
+            <button class="btn btn-outline" style="font-size:.78rem;padding:.45rem 1rem">↻ &nbsp;Rebook</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+/* ===== DATA ===== */
+const INDOOR = [
+  { id:"window-clean",  name:"Window Cleaning",   desc:"Crystal-clear windows inside and out",    img:"https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/8a7c629ce_generated_image.png" },
+  { id:"carpet-clean",  name:"Carpet Cleaning",    desc:"Deep steam clean for all carpet types",   img:"https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/d0d1f0170_generated_image.png" },
+  { id:"general-tidy",  name:"General Tidy Up",    desc:"Complete room-by-room organisation",      img:"https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/94caf6a18_generated_image.png" },
+  { id:"dust-wipe",     name:"Dust & Wipe Down",   desc:"Walls, surfaces and skirting boards",     img:"https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/88aca8d83_generated_image.png" },
+  { id:"oven-clean",    name:"Oven Cleaning",      desc:"Professional deep oven restoration",      img:"https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/aac91a0ad_generated_image.png" },
+  { id:"fridge-clean",  name:"Fridge Cleaning",    desc:"Sanitise and refresh your fridge",        img:"https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/9c4d7f4f6_generated_image.png" },
+  { id:"cupboard-clean",name:"Cupboard Clean-Out", desc:"Organise and deep clean cupboards",       img:"https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/f71f4999a_generated_image.png" },
+];
+const OUTDOOR = [
+  { id:"garden-tidy",       name:"General Tidy & Waste Removal", desc:"Clear garden waste and debris",       img:"https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/099264e19_generated_image.png" },
+  { id:"cutback-clear",     name:"Cutback & Clear",              desc:"Overgrown areas trimmed and cleared", img:"https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/4b378e9cc_generated_image.png" },
+  { id:"garden-maintenance",name:"Garden Maintenance",           desc:"Regular upkeep of your outdoor space",img:"https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/bee086a71_generated_image.png" },
+  { id:"lawn-maintenance",  name:"Lawn Maintenance",             desc:"Mowing, edging and lawn care",        img:"https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/dfacac28c_generated_image.png" },
+  { id:"fence-work",        name:"Fence Work",                   desc:"Repair, replace or treat fencing",    img:"https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/4b0076d24_generated_image.png" },
+  { id:"general-repairs",   name:"General Repairs",              desc:"Outdoor fixtures and fittings",       img:"https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/61bdab9dc_generated_image.png" },
+  { id:"regrouting",        name:"Regrouting",                   desc:"Refresh tired grout lines",           img:"https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/65ea0478b_generated_image.png" },
+  { id:"jetwash",           name:"Jet Washing",                  desc:"Patios, driveways and decking",       img:"https://media.base44.com/images/public/6a0ca8d7e4e995db9ea6385e/40762f1e0_generated_image.png" },
+];
+const JOBS = ["Socket change","Light fitting replacement","Shelf installation","Picture hanging","Door adjustment","Tap washer replacement","Sealant application","Touch-up painting"];
+const TIMES = ["08:00 – 09:00","09:00 – 10:00","10:00 – 11:00","11:00 – 12:00","12:00 – 13:00","13:00 – 14:00","14:00 – 15:00","15:00 – 16:00","16:00 – 17:00"];
+const FREQS = [{ val:"one-time",lbl:"One-Time"},{ val:"weekly",lbl:"Weekly"},{ val:"bi-weekly",lbl:"Bi-Weekly"},{ val:"monthly",lbl:"Monthly"}];
+const STEPS_LABELS = ["Services","Schedule","Extras","Details"];
+
+/* ===== STATE ===== */
+let currentPage = 'home';
+let currentStep = 0;
+let selectedServices = {};   // { id: { ...service, cat, freq } }
+let selectedDate = null;
+let selectedTime = null;
+let selectedJobs = [];
+let calYear, calMonth;
+
+const now = new Date();
+calYear = now.getFullYear(); calMonth = now.getMonth();
+
+/* ===== NAVIGATION ===== */
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  ['home','book','dash'].forEach(k => document.getElementById('nl-' + k)?.classList.remove('active'));
+  const map = {home:'nl-home', book:'nl-book', dashboard:'nl-dash'};
+  if (map[page]) document.getElementById(map[page])?.classList.add('active');
+  window.scrollTo(0,0);
+  currentPage = page;
+  if (page === 'book') initBook();
+}
+
+/* ===== MOBILE MENU ===== */
+function toggleMobile() {
+  const m = document.getElementById('mobile-menu');
+  m.classList.toggle('open');
+}
+
+/* ===== BUILD HOME GRIDS ===== */
+function buildHomeGrids() {
+  const ig = document.getElementById('indoor-grid');
+  const og = document.getElementById('outdoor-grid');
+  ig.innerHTML = INDOOR.map(s => `
+    <div class="service-card oak">
+      <div class="service-card-img"><img src="${s.img}" alt="${s.name}" loading="lazy"/></div>
+      <div class="service-card-body"><h4>${s.name}</h4><p>${s.desc}</p></div>
+    </div>`).join('');
+  og.innerHTML = OUTDOOR.map(s => `
+    <div class="service-card sage">
+      <div class="service-card-img"><img src="${s.img}" alt="${s.name}" loading="lazy"/></div>
+      <div class="service-card-body"><h4>${s.name}</h4><p>${s.desc}</p></div>
+    </div>`).join('');
+}
+
+/* ===== BOOKING INIT ===== */
+function initBook() {
+  buildStepIndicator();
+  buildServiceSelectors();
+  buildCalendar();
+  buildTimeGrid();
+  buildJobsGrid();
+  updateNav();
+  updateSummary();
+}
+
+/* ===== STEP INDICATOR ===== */
+function buildStepIndicator() {
+  const el = document.getElementById('step-indicator');
+  el.innerHTML = STEPS_LABELS.map((lbl, i) => {
+    const isDone = i < currentStep;
+    const isCurr = i === currentStep;
+    const circleClass = isDone ? 'done' : isCurr ? 'current' : 'future';
+    const labelClass = isCurr ? 'current-label' : '';
+    const fill = isDone ? '<div class="step-ind-line-fill done"></div>' : '<div class="step-ind-line-fill"></div>';
+    return `
+      <div class="step-ind-item">
+        <div class="step-ind-circle ${circleClass}">${isDone ? '✓' : i+1}</div>
+        <span class="step-ind-label ${labelClass}">${lbl}</span>
+      </div>
+      ${i < STEPS_LABELS.length-1 ? `<div class="step-ind-line">${fill}</div>` : ''}
+    `;
+  }).join('');
+}
+
+/* ===== SERVICE SELECTORS ===== */
+function buildServiceSelectors() {
+  document.getElementById('selector-indoor').innerHTML = INDOOR.map(s => buildSelCard(s,'indoor')).join('');
+  document.getElementById('selector-outdoor').innerHTML = OUTDOOR.map(s => buildSelCard(s,'outdoor')).join('');
+}
+function buildSelCard(s, cat) {
+  const sel = selectedServices[s.id];
+  const selClass = sel ? (cat==='indoor'?'selected-oak':'selected-sage') : '';
+  const checkClass = sel ? 'checked' : '';
+  const freqBar = sel ? `<div class="freq-bar" onclick="event.stopPropagation()">${FREQS.map(f=>`<button class="freq-btn ${sel.freq===f.val?'active':''}" onclick="setFreq('${s.id}','${f.val}')">${f.lbl}</button>`).join('')}</div>` : '';
+  return `<div class="sel-card ${selClass}" id="sc-${s.id}" onclick="toggleService('${s.id}','${cat}')">
+    <div class="sel-card-top"><h4>${s.name}</h4><div class="sel-check ${checkClass}"></div></div>
+    <p>${s.desc}</p>${freqBar}</div>`;
+}
+function toggleService(id, cat) {
+  const all = [...INDOOR,...OUTDOOR];
+  const svc = all.find(s=>s.id===id);
+  if (selectedServices[id]) { delete selectedServices[id]; }
+  else { selectedServices[id] = {...svc, cat, freq:'one-time'}; }
+  buildServiceSelectors();
+  updateNav();
+  updateSummary();
+}
+function setFreq(id, freq) {
+  if (selectedServices[id]) selectedServices[id].freq = freq;
+  buildServiceSelectors();
+  updateSummary();
+}
+
+/* ===== TAB SWITCH ===== */
+function switchTab(t) {
+  document.getElementById('tp-indoor').classList.toggle('active', t==='indoor');
+  document.getElementById('tp-outdoor').classList.toggle('active', t==='outdoor');
+  document.getElementById('tab-indoor').className = 'tab-btn' + (t==='indoor'?' active-oak':'');
+  document.getElementById('tab-outdoor').className = 'tab-btn' + (t==='outdoor'?' active-sage':'');
+}
+
+/* ===== CALENDAR ===== */
+function buildCalendar() {
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-month-label').textContent = months[calMonth] + ' ' + calYear;
+  const grid = document.getElementById('cal-grid');
+  const days = ['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const today = new Date(); today.setHours(0,0,0,0);
+  const first = new Date(calYear, calMonth, 1).getDay();
+  const total = new Date(calYear, calMonth+1, 0).getDate();
+  let html = days.map(d=>`<div class="cal-day-name">${d}</div>`).join('');
+  for(let i=0;i<first;i++) html+=`<div></div>`;
+  for(let d=1;d<=total;d++){
+    const dt = new Date(calYear,calMonth,d); dt.setHours(0,0,0,0);
+    const disabled = dt < today ? 'disabled' : '';
+    const isSel = selectedDate && selectedDate.getFullYear()===calYear && selectedDate.getMonth()===calMonth && selectedDate.getDate()===d ? 'selected' : '';
+    const isToday = dt.getTime()===today.getTime() && !isSel ? 'today' : '';
+    html+=`<div class="cal-day ${disabled} ${isSel} ${isToday}" onclick="selectDate(${calYear},${calMonth},${d})">${d}</div>`;
+  }
+  grid.innerHTML = html;
+}
+function calPrev(){ calMonth--; if(calMonth<0){calMonth=11;calYear--;} buildCalendar(); }
+function calNext(){ calMonth++; if(calMonth>11){calMonth=0;calYear++;} buildCalendar(); }
+function selectDate(y,m,d){
+  const dt = new Date(y,m,d); dt.setHours(0,0,0,0);
+  const today = new Date(); today.setHours(0,0,0,0);
+  if(dt<today) return;
+  selectedDate=dt;
+  buildCalendar();
+  const opts={weekday:'long',day:'numeric',month:'long'};
+  document.getElementById('time-date-label').textContent = dt.toLocaleDateString('en-GB',opts);
+  buildTimeGrid();
+  updateNav();
+  updateSummary();
+}
+
+/* ===== TIME GRID ===== */
+function buildTimeGrid(){
+  document.getElementById('time-grid').innerHTML = TIMES.map(t=>`
+    <div class="time-slot ${!selectedDate?'disabled':''} ${selectedTime===t?'selected':''}" onclick="selectTime('${t}')">${t}</div>
+  `).join('');
+}
+function selectTime(t){
+  if(!selectedDate) return;
+  selectedTime=t;
+  buildTimeGrid();
+  updateNav();
+  updateSummary();
+}
+
+/* ===== JOBS GRID ===== */
+function buildJobsGrid(){
+  const el = document.getElementById('jobs-grid');
+  el.innerHTML = JOBS.map(j=>`
+    <div class="job-item" onclick="toggleJob('${j}')">
+      <div class="job-check ${selectedJobs.includes(j)?'checked':''}"></div>
+      <span class="job-label">${j}</span>
+    </div>`).join('') +
+    selectedJobs.filter(j=>!JOBS.includes(j)).map(j=>`
+    <div class="job-item" onclick="toggleJob('${j}')">
+      <div class="job-check checked"></div>
+      <span class="job-label">${j}</span>
+    </div>`).join('');
+}
+function toggleJob(j){
+  if(selectedJobs.includes(j)) selectedJobs=selectedJobs.filter(x=>x!==j);
+  else selectedJobs.push(j);
+  buildJobsGrid();
+  updateSummary();
+}
+function addCustomJob(){
+  const inp = document.getElementById('custom-job-input');
+  const val = inp.value.trim();
+  if(val && !selectedJobs.includes(val)){ selectedJobs.push(val); inp.value=''; buildJobsGrid(); updateSummary(); }
+}
+
+/* ===== STEP NAV ===== */
+function bookStep(dir){
+  const newStep = currentStep + dir;
+  if(newStep<0 || newStep>3) return;
+  document.getElementById('sp-'+currentStep).classList.remove('active');
+  currentStep = newStep;
+  document.getElementById('sp-'+currentStep).classList.add('active');
+  buildStepIndicator();
+  updateNav();
+  window.scrollTo(0,84);
+  if(currentStep===3) {
+    document.getElementById('btn-next').textContent='Confirm Booking →';
+    document.getElementById('btn-next').className='btn btn-sage';
+    document.getElementById('btn-next').onclick=submitBooking;
+  } else {
+    document.getElementById('btn-next').textContent='Continue →';
+    document.getElementById('btn-next').className='btn btn-dark';
+    document.getElementById('btn-next').onclick=()=>bookStep(1);
+  }
+}
+function updateNav(){
+  const back=document.getElementById('btn-back');
+  const next=document.getElementById('btn-next');
+  if(!back||!next) return;
+  back.disabled = currentStep===0;
+  const can = canProceed();
+  next.disabled = !can;
+}
+function canProceed(){
+  if(currentStep===0) return Object.keys(selectedServices).length>0;
+  if(currentStep===1) return selectedDate && selectedTime;
+  if(currentStep===2) return true;
+  if(currentStep===3){
+    const n=document.getElementById('c-name')?.value?.trim();
+    const e=document.getElementById('c-email')?.value?.trim();
+    const p=document.getElementById('c-phone')?.value?.trim();
+    return n&&e&&p;
+  }
+  return false;
+}
+
+/* ===== SUBMIT ===== */
+function submitBooking(){
+  const name=document.getElementById('c-name').value.trim();
+  const email=document.getElementById('c-email').value.trim();
+  const phone=document.getElementById('c-phone').value.trim();
+  if(!name||!email||!phone) return;
+  document.getElementById('booking-form-wrap').classList.add('hidden');
+  document.getElementById('confirmed-screen').classList.remove('hidden');
+  // Reset state for next time
+  selectedServices={}; selectedDate=null; selectedTime=null; selectedJobs=[]; currentStep=0;
+}
+
+/* ===== SUMMARY ===== */
+function updateSummary(){
+  const el=document.getElementById('summary-content');
+  if(!el) return;
+  const svcs=Object.values(selectedServices);
+  const indoor=svcs.filter(s=>s.cat==='indoor');
+  const outdoor=svcs.filter(s=>s.cat==='outdoor');
+  const freqLbl={'one-time':'One-Time',weekly:'Weekly','bi-weekly':'Bi-Weekly',monthly:'Monthly'};
+  if(svcs.length===0&&!selectedDate&&!selectedTime){ el.innerHTML='<p class="summary-empty">No services selected yet.</p>'; return; }
+  let html='';
+  if(indoor.length){
+    html+=`<div class="summary-cat-title" style="color:var(--oak)"><svg style="stroke:var(--oak)" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Interior</div>`;
+    indoor.forEach(s=>{ html+=`<div class="summary-service-row"><span class="summary-service-name">${s.name}</span><span class="badge badge-outline-oak">${freqLbl[s.freq]}</span></div>`; });
+  }
+  if(outdoor.length){
+    html+=`<div class="summary-cat-title" style="color:var(--sage);margin-top:.75rem"><svg style="stroke:var(--sage)" viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 22"/></svg>Exterior</div>`;
+    outdoor.forEach(s=>{ html+=`<div class="summary-service-row"><span class="summary-service-name">${s.name}</span><span class="badge badge-outline-sage">${freqLbl[s.freq]}</span></div>`; });
+  }
+  if(selectedDate||selectedTime){
+    html+='<hr class="summary-divider">';
+    if(selectedDate) html+=`<div class="summary-dt-row"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${selectedDate.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div>`;
+    if(selectedTime) html+=`<div class="summary-dt-row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${selectedTime}</div>`;
+  }
+  el.innerHTML=html||'<p class="summary-empty">No services selected yet.</p>';
+}
+
+/* ===== INIT ===== */
+buildHomeGrids();
+buildCalendar();
+buildTimeGrid();
+buildJobsGrid();
+</script>
+</body>
+</html>
